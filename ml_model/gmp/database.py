@@ -310,6 +310,36 @@ class TrainingExample(db.Model):
         return {"messages": messages}
 
 
+def assign_step_numbers(steps):
+    """Add a hierarchical ``display_number`` (e.g. "2.1") to each step dict.
+
+    Steps are grouped into numbered sections: a non-empty ``section`` that
+    differs from the previous step's begins a new section N, and its steps are
+    numbered N.1, N.2, …; a step with no section is a stand-alone item numbered
+    on its own. A document with no sections therefore numbers its steps flat
+    (1, 2, 3, …). Mirrors how the editor groups steps under section dividers.
+    Mutates and returns the given list.
+    """
+    section_no = 0
+    sub_no = 0
+    prev_section = None
+    for step in steps:
+        section = (step.get("section") or "").strip()
+        if section:
+            if section != prev_section:
+                section_no += 1
+                sub_no = 0
+            sub_no += 1
+            step["display_number"] = f"{section_no}.{sub_no}"
+            prev_section = section
+        else:
+            section_no += 1
+            sub_no = 0
+            step["display_number"] = str(section_no)
+            prev_section = None
+    return steps
+
+
 class Protocol(db.Model):
     """A protocols.io-style step-by-step method that can be edited, run, and shared.
 
@@ -415,7 +445,7 @@ class Protocol(db.Model):
         }
         if include_steps:
             import json as _json
-            d["steps"] = [s.to_dict() for s in self.steps]
+            d["steps"] = assign_step_numbers([s.to_dict() for s in self.steps])
             try:
                 d["body"] = _json.loads(self.body_json) if self.body_json else []
             except ValueError:

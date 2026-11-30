@@ -614,6 +614,30 @@ export class ProtocolDetailComponent implements OnInit {
     return i === 0 || s !== prev;
   }
 
+  /** Hierarchical display number for step i (e.g. "2.1"); mirrors the server/export.
+   *  Sectioned steps are N.M; steps with no section are stand-alone top-level items. */
+  stepNumber(i: number): string {
+    let sectionNo = 0, subNo = 0, prev: string | null = null;
+    for (let k = 0; k <= i; k++) {
+      const section = (this.steps[k]?.section || '').trim();
+      if (section) {
+        if (section !== prev) { sectionNo++; subNo = 0; }
+        subNo++;
+        prev = section;
+        if (k === i) return `${sectionNo}.${subNo}`;
+      } else {
+        sectionNo++; subNo = 0; prev = null;
+        if (k === i) return `${sectionNo}`;
+      }
+    }
+    return `${i + 1}`;
+  }
+
+  /** The section's own number (the part before the dot), for the divider heading. */
+  sectionNumber(i: number): string {
+    return this.stepNumber(i).split('.')[0];
+  }
+
   /** Ordered outline of named sections with their step count and rolled-up time. */
   get outline(): { name: string; index: number; steps: number; seconds: number }[] {
     const out: { name: string; index: number; steps: number; seconds: number }[] = [];

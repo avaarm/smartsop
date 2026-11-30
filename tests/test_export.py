@@ -48,6 +48,26 @@ def test_export_pdf(client):
     assert len(res.data) > 500
 
 
+def test_sectioned_protocol_numbers_and_exports(client):
+    """Sectioned steps carry hierarchical numbers in JSON and render to PDF
+    (exercises the export's section-heading path)."""
+    burn_superadmin(client)
+    token, acc, _ = make_owner(client, "e3@corp.com", "Gco")
+    h = auth(token)
+    pid = client.post(f"/api/accounts/{acc}/protocols", json={"title": "Batch"}, headers=h) \
+        .get_json()["protocol"]["id"]
+    for sec, title in [("Prep", "Gown"), ("Prep", "Sanitize"), ("Processing", "Thaw")]:
+        client.post(f"/api/accounts/{acc}/protocols/{pid}/steps",
+                    json={"section": sec, "title": title}, headers=h)
+
+    data = json.loads(client.get(f"/api/accounts/{acc}/protocols/{pid}/export.json",
+                                 headers=h).data)
+    assert [s["display_number"] for s in data["steps"]] == ["1.1", "1.2", "2.1"]
+
+    pdf = client.get(f"/api/accounts/{acc}/protocols/{pid}/export.pdf", headers=h)
+    assert pdf.status_code == 200 and pdf.data[:5] == b"%PDF-"
+
+
 def test_export_filename_uses_title_and_version(client):
     burn_superadmin(client)
     token, acc, _ = make_owner(client, "e3@corp.com", "Gco")

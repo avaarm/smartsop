@@ -137,6 +137,8 @@ def protocol_to_pdf(protocol_dict) -> BytesIO:
     styles = getSampleStyleSheet()
     h_title = ParagraphStyle("t", parent=styles["Title"], fontSize=18, spaceAfter=4, alignment=TA_LEFT)
     h_meta = ParagraphStyle("m", parent=styles["Normal"], fontSize=9, textColor=colors.HexColor("#666"))
+    h_section = ParagraphStyle("sec", parent=styles["Heading2"], fontSize=13, spaceBefore=14,
+                               spaceAfter=2, textColor=colors.HexColor("#333"))
     h_step = ParagraphStyle("s", parent=styles["Heading3"], fontSize=12, spaceBefore=12, spaceAfter=2)
     body = ParagraphStyle("b", parent=styles["Normal"], fontSize=10, leading=14)
     warn = ParagraphStyle("w", parent=styles["Normal"], fontSize=9, textColor=colors.HexColor("#b00"),
@@ -169,9 +171,18 @@ def protocol_to_pdf(protocol_dict) -> BytesIO:
         flow.append(Spacer(1, 8))
         flow.append(p(protocol_dict["description"], body))
 
+    current_section = None
     for i, step in enumerate(protocol_dict.get("steps", []), start=1):
+        num = step.get("display_number") or str(i)
+        section = (step.get("section") or "").strip()
+        if section and section != current_section:
+            sec_num = num.split(".")[0]
+            flow.append(p(f"{sec_num}. {section}", h_section))
+            current_section = section
+        elif not section:
+            current_section = None
         title = step.get("title") or ""
-        flow.append(p(f"{i}. {title}", h_step))
+        flow.append(p(f"{num}. {title}", h_step))
         if step.get("description"):
             flow.append(p(step["description"], body))
         dur = _fmt_duration(step.get("duration_seconds"))

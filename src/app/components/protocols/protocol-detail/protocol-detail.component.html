@@ -189,9 +189,9 @@
     <h3 class="steps-h">Steps</h3>
     <div class="steps">
       <ng-container *ngFor="let step of steps; let i = index">
-      <div class="section-divider" *ngIf="isSectionStart(i)" [id]="'step-' + i">{{ step.section }}</div>
+      <div class="section-divider" *ngIf="isSectionStart(i)" [id]="'step-' + i">{{ sectionNumber(i) }}. {{ step.section }}</div>
       <div class="step-card" [id]="isSectionStart(i) ? null : 'step-' + i">
-        <div class="step-num">{{ i + 1 }}</div>
+        <div class="step-num">{{ stepNumber(i) }}</div>
         <div class="step-body">
           <ng-container *ngIf="canEdit; else readStep">
             <input class="step-section" [(ngModel)]="step.section" [name]="'sec-' + step.id" (blur)="saveStep(step)" placeholder="§ Section (optional — groups steps)" />
