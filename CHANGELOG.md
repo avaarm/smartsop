@@ -23,6 +23,9 @@ All notable changes to SmartSOP. Dates are ISO (UTC).
 - **Access-control changes are audited** — granting access, changing a member's
   role, and revoking access now appear in the audit trail (with before/after
   detail), answering "who could view and approve these SOPs, and when."
+- **Sub-step numbering** — steps in a named section are numbered hierarchically
+  (1.1, 1.2, 2.1 …) in the editor and the PDF audit copy, matching how GMP batch
+  records are structured; documents with no sections stay flat (1, 2, 3).
 - One-click **Approved → Effective** release straight from the Controlled Docs
   register, with a nudge when approved documents are waiting.
 
@@ -50,8 +53,8 @@ All notable changes to SmartSOP. Dates are ISO (UTC).
 - Edge cases (render/original error paths, numbering, register filters) and
   multi-tenant isolation for the document endpoints. Plus password-reset /
   change-password, audit capture of edits/deletions, the server-side
-  change-control lock, per-document history, and access-control auditing.
-  255 backend tests.
+  change-control lock, per-document history, access-control auditing, and
+  hierarchical step numbering. 261 backend tests.
 
 ## [1.1.2] — 2026-10-02
 
